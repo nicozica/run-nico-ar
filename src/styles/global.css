@@ -622,6 +622,13 @@ p {
   color: var(--ink);
 }
 
+.run-hero__title.run-hero__title--race {
+  max-width: 13ch;
+  text-transform: none;
+  text-wrap: balance;
+  white-space: normal;
+}
+
 .run-hero__title-emoji {
   display: inline-block;
   margin-left: 0.08em;
@@ -2584,9 +2591,17 @@ p {
   }
 
   .featured-session .run-hero__title {
-    max-width: none;
-    white-space: nowrap;
-    font-size: clamp(3rem, 5.6vw, 5.45rem);
+    /* Keep the editorial scale while reserving the right-side route trace.
+       Long titles balance within this measure; short titles remain one line. */
+    max-width: 17ch;
+    white-space: normal;
+    text-wrap: balance;
+    font-size: clamp(2.75rem, 5.2vw, 5.25rem);
+  }
+
+  .featured-session .run-hero__title--race {
+    max-width: 13ch;
+    white-space: normal;
   }
 
   .featured-session__body {
@@ -2844,6 +2859,10 @@ p {
     padding-bottom: 1rem;
   }
 
+  .run-hero__header--race {
+    padding-right: 0;
+  }
+
   .run-hero__trace-wrap {
     top: 0.15rem;
     right: 0;
@@ -2888,6 +2907,13 @@ p {
     max-width: 9ch;
     font-size: clamp(2.9rem, 15vw, 4.45rem);
     line-height: 0.9;
+  }
+
+  .run-hero__title.run-hero__title--race {
+    max-width: 11ch;
+    margin-top: clamp(4rem, 16vw, 7rem);
+    font-size: clamp(2.2rem, 11vw, 3.3rem);
+    white-space: normal;
   }
 
   .run-hero__meta-line {

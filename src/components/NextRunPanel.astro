@@ -72,7 +72,7 @@ const hasEstimatedDistance = typeof nextRun.estimatedDistanceKm === "number";
     {hasEstimatedDistance && nextRun.estimatedDistanceKm !== null && (
       <div class="next-run-stat">
         <dt>Est distance</dt>
-        <dd>{nextRun.estimatedDistanceKm.toFixed(1)} km</dd>
+        <dd>~{nextRun.estimatedDistanceKm.toFixed(1)} km</dd>
       </div>
     )}
     <div class="next-run-stat">

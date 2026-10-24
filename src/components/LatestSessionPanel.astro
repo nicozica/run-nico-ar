@@ -28,7 +28,8 @@ const {
 
 const dateLabel = formatSessionDateLabel(latestSession.date);
 
-const sessionTitle = latestSession.title.toUpperCase();
+const isRace = latestSession.statusLabel?.trim().toLowerCase() === "race";
+const sessionTitle = isRace ? latestSession.title : latestSession.title.toUpperCase();
 const titleEmojiTokenPattern = /^(?:[\u{1F1E6}-\u{1F1FF}]{2}|\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F?)$/u;
 const titleEmojiSplitPattern = /([\u{1F1E6}-\u{1F1FF}]{2}|\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F?)/gu;
 const sessionTitleParts = sessionTitle
@@ -50,7 +51,6 @@ const eyebrow = eyebrowParts.join(" · ");
 // Coach callout text
 const calloutParagraph = coachFeedback.summaryShort || coachFeedback.mainTakeaway;
 const hasRoute = Boolean(latestSession.routeSvgPoints);
-const isRace = latestSession.statusLabel?.trim().toLowerCase() === "race";
 const showAverageHeartRate = latestSession.averageHeartRate !== null;
 
 function getWeatherKind(label: string | null | undefined): "clear" | "cloudy" | "overcast" | "rain" | "storm" | "mixed" {
@@ -87,7 +87,7 @@ function getWeatherKind(label: string | null | undefined): "clear" | "cloudy" | 
       ? "panel panel--hero featured-session run-hero run-hero--featured run-hero--detail"
       : "panel panel--hero run-hero run-hero--home"
 }`} aria-labelledby="run-hero-heading">
-  <div class="run-hero__header">
+  <div class={`run-hero__header ${isRace ? "run-hero__header--race" : ""}`}>
     {hasRoute && (
       <div class="run-hero__trace-wrap" aria-hidden="true">
         <RouteTrace
@@ -100,7 +100,10 @@ function getWeatherKind(label: string | null | undefined): "clear" | "cloudy" | 
 
     <div class="run-hero__title-group">
       <p class="run-hero__meta-line">{eyebrow}</p>
-      <h1 id="run-hero-heading" class="run-hero__title">
+      <h1
+        id="run-hero-heading"
+        class={`run-hero__title ${isRace ? "run-hero__title--race" : ""}`}
+      >
         {sessionTitleParts.map((part) => part.isEmoji
           ? <span class="run-hero__title-emoji">{part.text}</span>
           : part.text
