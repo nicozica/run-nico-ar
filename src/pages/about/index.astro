@@ -6,9 +6,9 @@ import { loadDashboardData } from "../../lib/data/load-dashboard";
 
 const dashboard = await loadDashboardData();
 const architectureSteps = [
-  "Pacer exports local JSON on the Pi 5 side.",
+  "Garmin Connect and Intervals.icu feed Pacer on the Pi 5, which exports a local JSON snapshot.",
   "run.nico.ar reads that snapshot, normalizes it, and adds a small layer of interpretation.",
-  "Astro builds plain HTML, CSS, and /eink-summary.json for static hosting on the Pi Zero."
+  "Astro builds plain HTML, CSS, and /eink-summary.json, served from a Raspberry Pi Zero 2 W."
 ];
 ---
 
@@ -54,22 +54,26 @@ const architectureSteps = [
       <div class="panel__header">
         <div>
           <p class="eyebrow">How it fits</p>
-          <h2>Pacer in, run out, e-ink later</h2>
+          <h2>Four tools, one reading layer</h2>
         </div>
       </div>
 
       <div class="concept-grid">
         <article class="concept-card">
-          <p class="aside-block__label">Pacer</p>
-          <p>Handles the heavier aggregation work and produces the local dataset. It is the engine, not the public portal.</p>
+          <p class="aside-block__label">Garmin Connect</p>
+          <p>Through the Personal API: official recovery and wellness data, including sleep, Body Battery and stress.</p>
+        </article>
+        <article class="concept-card">
+          <p class="aside-block__label">Intervals.icu</p>
+          <p>Activities, training load and structured workout synchronization.</p>
+        </article>
+        <article class="concept-card">
+          <p class="aside-block__label">Pacer + Coachat</p>
+          <p>Pacer aggregates the data. Coachat helps interpret each session and draft future training proposals.</p>
         </article>
         <article class="concept-card">
           <p class="aside-block__label">run.nico.ar</p>
-          <p>Surfaces the latest session, the shape of the week, and the next suggestion with much less friction than a full training app.</p>
-        </article>
-        <article class="concept-card">
-          <p class="aside-block__label">E-ink</p>
-          <p>Keeps a compact JSON output ready for a smaller display later, without adding server-side complexity now.</p>
+          <p>A lightweight, static reading and presentation layer. It does not collect or compute anything on its own.</p>
         </article>
       </div>
     </section>
@@ -78,7 +82,7 @@ const architectureSteps = [
       <div class="panel__header">
         <div>
           <p class="eyebrow">Static-first</p>
-          <h2>Built for Pi 5 build time and Pi Zero serving</h2>
+          <h2>Built on a Pi 5, served from a Pi Zero 2 W</h2>
         </div>
       </div>
 
@@ -89,8 +93,8 @@ const architectureSteps = [
       </ol>
 
       <p class="panel-copy panel-copy--spaced">
-        The tradeoff is deliberate: fewer moving parts, no production SSR, no live tokens in the frontend, and a result that stays easy to
-        maintain. It also leaves room for richer lap and block analysis later without rebuilding the whole site.
+        The tradeoff is deliberate: fewer moving parts, no production SSR, no live tokens in the frontend, and a site small enough for a
+        Raspberry Pi Zero 2 W to serve without effort.
       </p>
     </section>
   </main>
