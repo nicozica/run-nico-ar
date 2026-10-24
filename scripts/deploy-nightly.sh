@@ -42,6 +42,9 @@ fi
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Building site..."
 npm run build
 
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] Checking dist/ is safe to sync..."
+bash "${SCRIPT_DIR}/check-dist-safe.sh" dist "${DEPLOY_HOST}" "${DEPLOY_REMOTE_DIR}"
+
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] Ensuring remote directory exists..."
 ssh "${DEPLOY_HOST}" "mkdir -p '${DEPLOY_REMOTE_DIR}'"
 
