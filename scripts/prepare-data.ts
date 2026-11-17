@@ -7,7 +7,6 @@ import {
   buildNextRunFromCanonical
 } from "../src/lib/data/editorial-output.ts";
 import {
-  buildFallbackNextRun,
   toNextRun,
   toLatestSession,
   toWeatherActivity,
@@ -452,7 +451,7 @@ function buildPlaceholderNextRun(latestSnapshot: PacerCmsLatestSession): PacerCm
     fromSessionId: latestSnapshot.sessionId,
     sessionDate: latestSnapshot.sessionDate,
     title: "Next run",
-    summary: latestSnapshot.ai.carryForward || "No next-run guidance saved in Pacer yet.",
+    summary: "No upcoming workout is currently eligible in Pacer.",
     durationMin: null,
     durationMax: null,
     distanceKm: null,
@@ -766,8 +765,10 @@ async function prepareFromPacer(): Promise<void> {
     weeklySummarySnapshot,
     publishedSessionsSnapshot
   );
+  // Pacer's current planned-workout snapshot is authoritative. In particular,
+  // a null snapshot means no eligible next workout; never revive an editorial
+  // suggestion attached to the latest completed session.
   const nextRunSnapshot = nextRunSnapshotRaw
-    ?? buildFallbackNextRun(latestSnapshotResolved)
     ?? buildPlaceholderNextRun(latestSnapshotResolved);
   const latestSession = toLatestSession(latestSnapshotResolved);
   const races = await loadManualFile<RaceDefinition[]>("races.json")
