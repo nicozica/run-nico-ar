@@ -1,5 +1,6 @@
 ---
 import type { NextRun } from "../lib/data/types";
+import { summarizeWorkout } from "../lib/data/workout-summary";
 
 interface Props {
   nextRun: NextRun;
@@ -54,6 +55,10 @@ const displayTitle = shouldUseEditorialFallback
     : nextRun.name
   : nextRun.name;
 const hasEstimatedDistance = typeof nextRun.estimatedDistanceKm === "number";
+const estimatedDistanceLabel = hasEstimatedDistance
+  ? `~${nextRun.estimatedDistanceKm!.toFixed(1)} km`
+  : "—";
+const workoutLines = nextRun.workout ? summarizeWorkout(nextRun.workout.blocks) : [];
 ---
 
 <section class="panel panel--accent next-run-panel training-row-card" aria-labelledby="next-run-heading">
@@ -64,32 +69,28 @@ const hasEstimatedDistance = typeof nextRun.estimatedDistanceKm === "number";
 
   <p class="panel-copy next-run-panel__summary">{nextRun.goal}</p>
 
-  <dl class:list={["next-run-stats", "next-run-stats--integrated", hasEstimatedDistance && "next-run-stats--three"]}>
+  <dl class="next-run-stats next-run-stats--integrated next-run-stats--three">
     <div class="next-run-stat">
       <dt>Total time</dt>
       <dd>{nextRun.estimatedDuration}</dd>
     </div>
-    {hasEstimatedDistance && nextRun.estimatedDistanceKm !== null && (
-      <div class="next-run-stat">
-        <dt>Est distance</dt>
-        <dd>~{nextRun.estimatedDistanceKm.toFixed(1)} km</dd>
-      </div>
-    )}
+    <div class="next-run-stat">
+      <dt>Est. distance</dt>
+      <dd>{estimatedDistanceLabel}</dd>
+    </div>
     <div class="next-run-stat">
       <dt>Pace range</dt>
       <dd>{nextRun.paceRange}</dd>
     </div>
   </dl>
 
-  {nextRun.workout && nextRun.workout.blocks.length > 0 && (
+  {nextRun.workout && workoutLines.length > 0 && (
     <div class="next-run-workout" aria-label="Workout">
       <p class="eyebrow next-run-workout__label">Workout</p>
       <p class="next-run-workout__type">{nextRun.workout.type}</p>
       <ol class="next-run-workout__blocks">
-        {nextRun.workout.blocks.map((block) => (
-          <li class={block.startsWith("  ") ? "next-run-workout__block next-run-workout__block--nested" : "next-run-workout__block"}>
-            {block.trim()}
-          </li>
+        {workoutLines.map((line) => (
+          <li class="next-run-workout__block">{line}</li>
         ))}
       </ol>
     </div>

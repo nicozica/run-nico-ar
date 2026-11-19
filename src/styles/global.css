@@ -3195,6 +3195,16 @@ p {
     border-left: 1px solid rgba(17, 23, 35, 0.08);
   }
 
+  .next-run-stats--integrated.next-run-stats--three {
+    align-items: stretch;
+  }
+
+  .next-run-stats--integrated.next-run-stats--three .next-run-stat {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
   .next-run-stats--integrated.next-run-stats--three .next-run-stat dd {
     font-size: clamp(0.78rem, 3.35vw, 0.98rem);
     line-height: 1.15;

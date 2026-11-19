@@ -15,7 +15,8 @@
     "data:prepare:auto": "node --experimental-strip-types scripts/prepare-data.ts auto",
     "data:prepare:pacer": "node --experimental-strip-types scripts/prepare-data.ts pacer",
     "data:prepare:mocks": "node --experimental-strip-types scripts/prepare-data.ts mocks",
-    "data:review:fixtures": "node --experimental-strip-types scripts/review-fixtures.ts"
+    "data:review:fixtures": "node --experimental-strip-types scripts/review-fixtures.ts",
+    "test:next-run-distance": "tsx scripts/next-run-distance-regression.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.6",
