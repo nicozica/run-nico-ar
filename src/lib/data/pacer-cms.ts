@@ -393,7 +393,10 @@ function toLapSummary(lap: PacerCmsLap): LapSummary {
 export function toLatestSession(snapshot: PacerCmsLatestSession): LatestSession {
   return {
     source: "pacer",
-    title: selectEditorialSessionTitle(snapshot.displayActivityName ?? snapshot.title, snapshot.manual.sessionType),
+    // The display activity name may be retained solely to preserve a published
+    // URL after a source-title correction. Homepage copy must use the canonical
+    // persisted session title instead.
+    title: selectEditorialSessionTitle(snapshot.title, snapshot.manual.sessionType),
     activityType: snapshot.sport,
     date: snapshot.sessionDate,
     startDateLocal: snapshot.startDateLocal,
