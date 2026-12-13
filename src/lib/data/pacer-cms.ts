@@ -58,6 +58,7 @@ export interface PacerCmsLatestSession {
   sessionDate: string;
   startDateLocal: string | null;
   title: string;
+  publicationSlug?: string | null;
   rawActivityName?: string | null;
   displayActivityName?: string | null;
   workoutCode?: string | null;
@@ -313,6 +314,10 @@ export function buildUniqueSessionSlugMap(snapshots: PacerCmsLatestSession[]): M
   const groups = new Map<string, PacerCmsLatestSession[]>();
 
   for (const snapshot of snapshots) {
+    if (snapshot.publicationSlug) {
+      groups.set(`fixed:${snapshot.publicationSlug}`, [...(groups.get(`fixed:${snapshot.publicationSlug}`) ?? []), snapshot]);
+      continue;
+    }
     const { baseSlug } = buildSessionSlugParts(
       snapshot.sessionDate,
       snapshot.displayActivityName ?? snapshot.title,
@@ -324,6 +329,10 @@ export function buildUniqueSessionSlugMap(snapshots: PacerCmsLatestSession[]): M
   const slugs = new Map<number, string>();
 
   for (const [baseSlug, group] of groups) {
+    if (baseSlug.startsWith("fixed:") && group.length === 1) {
+      slugs.set(group[0].sessionId, group[0].publicationSlug!);
+      continue;
+    }
     if (group.length === 1) {
       slugs.set(group[0].sessionId, baseSlug);
       continue;
