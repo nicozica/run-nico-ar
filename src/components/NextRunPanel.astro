@@ -1,6 +1,6 @@
 ---
 import type { NextRun } from "../lib/data/types";
-import { summarizeWorkout } from "../lib/data/workout-summary";
+import { formatSeconds, structureWorkout, summarizeWorkout } from "../lib/data/workout-summary";
 
 interface Props {
   nextRun: NextRun;
@@ -58,7 +58,8 @@ const hasEstimatedDistance = typeof nextRun.estimatedDistanceKm === "number";
 const estimatedDistanceLabel = hasEstimatedDistance
   ? `~${nextRun.estimatedDistanceKm!.toFixed(1)} km`
   : "—";
-const workoutLines = nextRun.workout ? summarizeWorkout(nextRun.workout.blocks) : [];
+const structured = nextRun.workout ? structureWorkout(nextRun.workout.blocks) : null;
+const workoutLines = nextRun.workout && !structured ? summarizeWorkout(nextRun.workout.blocks) : [];
 ---
 
 <section class="panel panel--accent next-run-panel training-row-card" aria-labelledby="next-run-heading">
@@ -83,6 +84,42 @@ const workoutLines = nextRun.workout ? summarizeWorkout(nextRun.workout.blocks) 
       <dd>{nextRun.paceRange}</dd>
     </div>
   </dl>
+
+  {nextRun.workout && structured && (
+    <div class="next-run-workout" aria-label="Workout">
+      <p class="eyebrow next-run-workout__label">Workout</p>
+      <p class="next-run-workout__type">
+        {nextRun.workout.type}
+        {structured.totalSeconds !== null && <span class="next-run-workout__total"> · {formatSeconds(structured.totalSeconds)} total</span>}
+      </p>
+      <ol class="next-run-workout__blocks next-run-workout__blocks--grouped">
+        {structured.rows.map((row) =>
+          row.type === "repeat" ? (
+            <li class="next-run-workout__group">
+              <p class="next-run-workout__repeat">
+                <span>Repeat {row.repetitions}×</span>
+                {row.seconds !== null && <span class="next-run-workout__aside">{formatSeconds(row.seconds)}</span>}
+              </p>
+              {row.label && <p class="next-run-workout__note">{row.label}</p>}
+              <ol class="next-run-workout__steps">
+                {row.steps.map((step) => (
+                  <li class="next-run-workout__step">
+                    <span>{step.name} {step.amount}{step.target ? ` at ${step.target}` : ""}</span>
+                    {step.note && <span class="next-run-workout__note">{step.note}</span>}
+                  </li>
+                ))}
+              </ol>
+            </li>
+          ) : (
+            <li class="next-run-workout__step next-run-workout__step--solo">
+              <span>{row.name} {row.amount}{row.target ? ` at ${row.target}` : ""}</span>
+              {row.note && <span class="next-run-workout__note">{row.note}</span>}
+            </li>
+          )
+        )}
+      </ol>
+    </div>
+  )}
 
   {nextRun.workout && workoutLines.length > 0 && (
     <div class="next-run-workout" aria-label="Workout">

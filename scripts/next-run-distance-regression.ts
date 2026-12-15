@@ -56,3 +56,25 @@ assert.deepEqual(fallback, ["Do some strides"]);
 for (const line of summarizeWorkout(tempo)) assert.ok(!/work:|recovery:|unrestricted/.test(line));
 
 console.log("Workout summary regression checks passed.");
+
+// Structured (repeat) view
+import { formatSeconds, structureWorkout } from "../src/lib/data/workout-summary.ts";
+const repeated = [
+  "warmup: 12:00 @ unrestricted effort — Relaxed warmup · Start easy",
+  "Repeat 3× — Controlled tempo repetitions",
+  "  work: 5:00 @ 5:00 /km–5:10 /km — Controlled tempo · Smooth",
+  "  recovery: 3:00 @ unrestricted effort — Easy recovery",
+  "cooldown: 9:00 @ unrestricted effort — Relaxed cooldown",
+];
+const structuredRepeated = structureWorkout(repeated)!;
+assert.equal(structuredRepeated.rows.length, 3);
+assert.equal(structuredRepeated.totalSeconds, 45 * 60);
+const block = structuredRepeated.rows[1] as { repetitions: number; steps: unknown[]; seconds: number };
+assert.equal(block.repetitions, 3);
+assert.equal(block.steps.length, 2);
+assert.equal(block.seconds, 24 * 60);
+assert.equal(formatSeconds(45 * 60), "45 min");
+assert.equal(structureWorkout(["work: 40:00 @ 7:00 /km–7:30 /km — Easy run"]), null);
+assert.equal(structureWorkout(["Repeat 2× — x", "  work: 400 m @ 4:00 /km"])!.totalSeconds, null);
+assert.equal(structureWorkout(["Repeat 2×", "  Repeat 2×", "    work: 1:00"]), null);
+console.log("structured workout checks passed");

@@ -143,3 +143,115 @@ export function summarizeWorkout(blocks: string[]): string[] {
   for (const step of cooldowns) lines.push(`Cool-down: ${withTarget(step.amount, step.target)}`);
   return lines;
 }
+
+/* ---- Structured view (repeat blocks) -------------------------------------------------------
+ * Pacer serializes a repeat as a "Repeat 3× — label" line followed by two-space-indented child
+ * steps. This reads that existing shape back into rows so the card can group and indent them.
+ * It returns null for anything else (no repeat, nested repeats, unparseable lines) and the
+ * caller keeps using summarizeWorkout, so existing workouts render exactly as before.
+ */
+
+export interface WorkoutStepRow {
+  type: "step";
+  name: string;
+  amount: string;
+  target: string | null;
+  note: string | null;
+  seconds: number | null;
+}
+
+export interface WorkoutRepeatRow {
+  type: "repeat";
+  repetitions: number;
+  label: string | null;
+  steps: WorkoutStepRow[];
+  /** Whole repeat block (repetitions × steps), only when every step is timed. */
+  seconds: number | null;
+}
+
+export type WorkoutRow = WorkoutStepRow | WorkoutRepeatRow;
+
+export interface StructuredWorkout {
+  rows: WorkoutRow[];
+  totalSeconds: number | null;
+}
+
+const STEP_NAMES: Record<Kind, string> = {
+  warmup: "Warm-up",
+  work: "Run",
+  recovery: "Recover",
+  cooldown: "Cool-down",
+  other: "Steady",
+};
+const REPEAT_PATTERN = /^(\s*)Repeat\s+(\d+)\s*[×x]\s*(?:—\s*(.*))?$/i;
+const DETAIL_PATTERN = /^(\s*)([A-Za-z][A-Za-z -]*?)\s*:\s*(\d+(?::\d{2}){0,2}|\d+(?:\.\d+)?\s*(?:km|m))\s*(?:@\s*([^—·]+?))?\s*(?:—\s*([^·]*?))?\s*(?:·\s*(.*))?$/;
+
+function clockSeconds(raw: string): number | null {
+  if (!raw.includes(":")) return null;
+  const parts = raw.split(":").map(Number);
+  const seconds = parts.length === 3 ? parts[0] * 3600 + parts[1] * 60 + parts[2] : parts[0] * 60 + parts[1];
+  return seconds > 0 ? seconds : null;
+}
+
+function parseStepRow(line: string): { indent: number; row: WorkoutStepRow } | null {
+  const match = line.match(DETAIL_PATTERN);
+  if (!match) return null;
+  const amount = formatAmount(match[3]);
+  if (!amount) return null;
+  const kind = KIND_ALIASES[match[2].trim().toLowerCase()] ?? "other";
+  const note = [match[5], match[6]].map((part) => part?.trim()).filter(Boolean).join(" · ");
+  return {
+    indent: match[1].length,
+    row: { type: "step", name: STEP_NAMES[kind], amount, target: formatTarget(match[4]), note: note || null, seconds: clockSeconds(match[3]) },
+  };
+}
+
+function sumSeconds(items: Array<{ seconds: number | null }>): number | null {
+  let total = 0;
+  for (const item of items) {
+    if (item.seconds === null) return null;
+    total += item.seconds;
+  }
+  return total;
+}
+
+export function structureWorkout(blocks: string[]): StructuredWorkout | null {
+  if (!blocks.some((line) => REPEAT_PATTERN.test(line))) return null;
+  const rows: WorkoutRow[] = [];
+  let open: WorkoutRepeatRow | null = null;
+  for (const line of blocks) {
+    const repeat = line.match(REPEAT_PATTERN);
+    if (repeat) {
+      if (repeat[1].length > 0) return null;
+      const repetitions = Number(repeat[2]);
+      if (!(repetitions > 0)) return null;
+      open = { type: "repeat", repetitions, label: repeat[3]?.trim() || null, steps: [], seconds: null };
+      rows.push(open);
+      continue;
+    }
+    const parsed = parseStepRow(line);
+    if (!parsed) return null;
+    if (parsed.indent > 0) {
+      if (!open) return null;
+      open.steps.push(parsed.row);
+    } else {
+      open = null;
+      rows.push(parsed.row);
+    }
+  }
+  for (const row of rows) {
+    if (row.type !== "repeat") continue;
+    if (row.steps.length === 0) return null;
+    const once = sumSeconds(row.steps);
+    row.seconds = once === null ? null : once * row.repetitions;
+  }
+  return { rows, totalSeconds: sumSeconds(rows) };
+}
+
+/** "45 min", "1 h 5 min", "8:30 min" — same wording as the rest of the card. */
+export function formatSeconds(seconds: number): string {
+  if (seconds < 60) return `${seconds} sec`;
+  if (seconds % 60 !== 0) return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} min`;
+  const minutes = seconds / 60;
+  return minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ""}` : `${minutes} min`;
+}

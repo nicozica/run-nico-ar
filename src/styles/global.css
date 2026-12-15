@@ -1772,6 +1772,56 @@ p {
   color: var(--ink-muted);
 }
 
+.next-run-workout__blocks--grouped {
+  gap: 0.55rem;
+}
+
+.next-run-workout__total {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.next-run-workout__group {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.next-run-workout__repeat {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.next-run-workout__aside {
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.next-run-workout__steps {
+  display: grid;
+  gap: 0.14rem;
+  margin: 0.1rem 0 0 0.2rem;
+  padding: 0 0 0 0.75rem;
+  border-left: 2px solid rgba(70, 58, 48, 0.16);
+  list-style: none;
+}
+
+.next-run-workout__step {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.next-run-workout__note {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
 .forecast-list {
   list-style: none;
   margin: 0;
