@@ -77,4 +77,13 @@ assert.equal(formatSeconds(45 * 60), "45 min");
 assert.equal(structureWorkout(["work: 40:00 @ 7:00 /km–7:30 /km — Easy run"]), null);
 assert.equal(structureWorkout(["Repeat 2× — x", "  work: 400 m @ 4:00 /km"])!.totalSeconds, null);
 assert.equal(structureWorkout(["Repeat 2×", "  Repeat 2×", "    work: 1:00"]), null);
+const first = structuredRepeated.rows[0] as { name: string; note: string | null };
+assert.equal(first.name, "Warm-up");
+assert.equal(first.note, "Start easy"); // "Relaxed warmup" only restates the heading
+const inner = block.steps as Array<{ name: string; note: string | null; target: string | null }>;
+assert.equal(inner[0].name, "Controlled tempo");
+assert.equal(inner[0].target, "5:00–5:10 /km");
+assert.equal(inner[0].note, "Smooth");
+assert.equal(inner[1].name, "Recovery");
+assert.equal((block as unknown as { label: string | null }).label, null); // restates child step
 console.log("structured workout checks passed");

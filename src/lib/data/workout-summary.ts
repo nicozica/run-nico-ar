@@ -179,7 +179,7 @@ export interface StructuredWorkout {
 const STEP_NAMES: Record<Kind, string> = {
   warmup: "Warm-up",
   work: "Run",
-  recovery: "Recover",
+  recovery: "Recovery",
   cooldown: "Cool-down",
   other: "Steady",
 };
@@ -193,16 +193,29 @@ function clockSeconds(raw: string): number | null {
   return seconds > 0 ? seconds : null;
 }
 
+const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, "");
+/** True when `text` adds nothing over `other` (equal, or one contains the other). */
+function restates(text: string, other: string): boolean {
+  const a = squash(text);
+  const b = squash(other);
+  return a === b || a.includes(b) || b.includes(a);
+}
+
 function parseStepRow(line: string): { indent: number; row: WorkoutStepRow } | null {
   const match = line.match(DETAIL_PATTERN);
   if (!match) return null;
   const amount = formatAmount(match[3]);
   if (!amount) return null;
   const kind = KIND_ALIASES[match[2].trim().toLowerCase()] ?? "other";
-  const note = [match[5], match[6]].map((part) => part?.trim()).filter(Boolean).join(" · ");
+  const label = match[5]?.trim() || "";
+  const cue = match[6]?.trim() || "";
+  // The main effort is headed by its own label; other steps by their kind. A label that merely
+  // restates the heading ("Relaxed warmup" under "Warm-up") is dropped; the cue always stays.
+  const name = kind === "work" && label ? label : STEP_NAMES[kind];
+  const note = [label && !restates(label, name) ? label : "", cue].filter(Boolean).join(" · ");
   return {
     indent: match[1].length,
-    row: { type: "step", name: STEP_NAMES[kind], amount, target: formatTarget(match[4]), note: note || null, seconds: clockSeconds(match[3]) },
+    row: { type: "step", name, amount, target: formatTarget(match[4]), note: note || null, seconds: clockSeconds(match[3]) },
   };
 }
 
@@ -244,6 +257,7 @@ export function structureWorkout(blocks: string[]): StructuredWorkout | null {
     if (row.steps.length === 0) return null;
     const once = sumSeconds(row.steps);
     row.seconds = once === null ? null : once * row.repetitions;
+    if (row.label && row.steps.some((step) => restates(row.label!, step.name) || (step.note ? restates(row.label!, step.note.split(" · ")[0]) : false))) row.label = null;
   }
   return { rows, totalSeconds: sumSeconds(rows) };
 }

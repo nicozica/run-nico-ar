@@ -1773,12 +1773,12 @@ p {
 }
 
 .next-run-workout__blocks--grouped {
-  gap: 0.55rem;
+  gap: 0.4rem;
 }
 
-.next-run-workout__total {
-  color: var(--ink-soft);
-  font-weight: 600;
+.next-run-workout__heading {
+  color: var(--ink);
+  font-weight: 700;
 }
 
 .next-run-workout__group {
@@ -1787,17 +1787,9 @@ p {
 }
 
 .next-run-workout__repeat {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6rem;
   margin: 0;
   color: var(--ink);
   font-weight: 700;
-}
-
-.next-run-workout__aside {
-  color: var(--ink-muted);
-  font-weight: 600;
 }
 
 .next-run-workout__steps {
